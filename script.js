@@ -201,3 +201,32 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
     if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 });
+
+// ─── CONTACT FORM SUBMISSION ─────────────
+const contactForm = document.getElementById('contactForm');
+const formStatus = document.getElementById('formStatus');
+const submitButton = document.getElementById('submitBtn');
+
+contactForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  formStatus.textContent = 'Sending your message...';
+  submitButton.disabled = true;
+
+  try {
+    const response = await fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData(contactForm)))
+    });
+    const result = await response.json();
+
+    if (!response.ok) throw new Error(result.error || 'Unable to send your message.');
+
+    formStatus.textContent = result.message;
+    contactForm.reset();
+  } catch (error) {
+    formStatus.textContent = error.message || 'Could not reach the server. Please try again.';
+  } finally {
+    submitButton.disabled = false;
+  }
+});
